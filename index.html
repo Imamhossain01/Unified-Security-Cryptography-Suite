@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unified Security & Cryptography Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="matrix" aria-hidden="true"></canvas>
+
+<!-- 1. AUTHENTICATION -->
+<section id="view-auth" class="view active">
+  <div class="auth">
+    <div class="auth-brand">
+      <h1>Unified Security<br>& Cryptography Suite</h1>
+      <p>Encrypt messages, generate one-time codes and test how long your password would survive.<br><span class="prompt">&gt; access_gateway_ready</span></p>
+    </div>
+    <div class="auth-panel">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-auth="signin">Sign in</button>
+        <button class="tab" data-auth="register">Create account</button>
+      </div>
+      <label>Username<input id="auth-user" autocomplete="username"></label>
+      <label>Password<input id="auth-pass" type="password" autocomplete="current-password"></label>
+      <p id="auth-msg" class="msg" role="alert"></p>
+      <button id="auth-submit" class="btn primary">Sign in</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. MAIN MENU -->
+<section id="view-menu" class="view">
+  <div class="shell">
+    <header class="bar"><strong>Suite</strong><span id="who" class="muted"></span></header>
+    <h2>What would you like to do?</h2>
+    <ul class="menu">
+      <li><button data-go="enc"><b>Encryption</b><span>Modern and classical ciphers, stacked in layers with key tracking</span></button></li>
+      <li><button data-go="totp"><b>Authenticator</b><span>6-digit time-based code tied to your session</span></button></li>
+      <li><button data-go="pwd"><b>Password strength</b><span>Rules, leaked lists, brute-force estimate and live demo</span></button></li>
+      <li><button id="btn-logout"><b>Log out</b><span>End this session and return to sign in</span></button></li>
+      <li><button id="btn-exit"><b>Exit</b><span>Close the suite</span></button></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2a. ENCRYPTION -->
+<section id="view-enc" class="view">
+  <div class="shell">
+    <header class="bar"><button class="btn ghost" data-go="menu">Back to menu</button><strong>Encryption</strong></header>
+    <div class="cols">
+      <div class="col">
+        <label>Message<textarea id="enc-input" rows="4" placeholder="Type the text to protect"></textarea></label>
+        <label>Method
+          <select id="enc-method">
+            <optgroup label="Modern">
+              <option value="aes">Symmetric – AES-256-GCM</option>
+              <option value="rsa">Asymmetric – RSA-2048</option>
+              <option value="hybrid">Hybrid – AES + RSA</option>
+              <option value="double">Double – AES then RSA</option>
+            </optgroup>
+            <optgroup label="Classical">
+              <option value="caesar">Caesar cipher</option>
+              <option value="vigenere">Vigenère cipher</option>
+              <option value="atbash">Atbash cipher</option>
+              <option value="railfence">Rail fence (transposition)</option>
+              <option value="columnar">Single columnar transposition</option>
+            </optgroup>
+          </select>
+        </label>
+        <label id="key-field">Key <input id="enc-key" autocomplete="off"></label>
+        <div class="row">
+          <button id="enc-apply" class="btn primary">Encrypt as new layer</button>
+          <button id="enc-reset" class="btn ghost">Start over</button>
+        </div>
+        <p id="enc-msg" class="msg" role="alert"></p>
+        <label>Current output<textarea id="enc-output" rows="6" readonly class="mono"></textarea></label>
+        <button id="dec-step" class="btn">Decrypt last layer</button>
+      </div>
+      <aside class="col keywin">
+        <h3>Key window</h3>
+        <p class="muted">Every layer applied, with the key needed to undo it.</p>
+        <ol id="key-list" class="keys"><li class="muted">No layers yet.</li></ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 2b. AUTHENTICATOR -->
+<section id="view-totp" class="view">
+  <div class="shell narrow">
+    <header class="bar"><button class="btn ghost" data-go="menu">Back to menu</button><strong>Authenticator</strong></header>
+    <div class="totp">
+      <div id="totp-code" class="totp-code">------</div>
+      <div class="track"><div id="totp-bar" class="fill"></div></div>
+      <p class="muted">New code in <span id="totp-left">30</span>s · session started <span id="totp-login"></span></p>
+    </div>
+    <label>Check a code<input id="totp-check" inputmode="numeric" maxlength="6" placeholder="6 digits"></label>
+    <p id="totp-msg" class="msg" role="status"></p>
+  </div>
+</section>
+
+<!-- 2c. PASSWORD -->
+<section id="view-pwd" class="view">
+  <div class="shell">
+    <header class="bar"><button class="btn ghost" data-go="menu">Back to menu</button><strong>Password strength</strong></header>
+    <div class="cols">
+      <div class="col">
+        <label>Password to test
+          <div class="row tight"><input id="pw-input" type="password" autocomplete="off"><button id="pw-toggle" class="btn ghost" type="button">Show</button></div>
+        </label>
+        <p class="muted small">Nothing is stored or sent anywhere. Analysis runs in your browser.</p>
+        <ul id="pw-checks" class="checks"></ul>
+        <div id="pw-alerts"></div>
+        <h3>How to improve</h3>
+        <ul id="pw-tips" class="tips"><li class="muted">Type a password to get advice.</li></ul>
+      </div>
+      <div class="col">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 120" class="gauge" aria-hidden="true">
+            <path d="M20 100 A80 80 0 0 1 180 100" class="g-bg" pathLength="100"/>
+            <path id="g-arc" d="M20 100 A80 80 0 0 1 180 100" class="g-arc" pathLength="100"/>
+            <line id="g-needle" x1="100" y1="100" x2="100" y2="34" class="g-needle"/>
+            <circle cx="100" cy="100" r="6" class="g-hub"/>
+          </svg>
+          <div><strong id="risk-label">Risk: –</strong><div class="muted small" id="risk-score">Score 0 / 100</div></div>
+        </div>
+        <dl class="stats">
+          <div><dt>Entropy</dt><dd id="st-entropy">–</dd></div>
+          <div><dt>Length</dt><dd id="st-len">–</dd></div>
+          <div><dt>Crack time, this browser</dt><dd id="st-browser">–</dd></div>
+          <div><dt>Crack time, GPU rig</dt><dd id="st-gpu">–</dd></div>
+        </dl>
+        <p id="st-note" class="small muted"></p>
+        <h3>Live brute-force demo</h3>
+        <p class="muted small">Two ways to watch an attack. The demo cracks every character of your password one slot at a time. The real attack guesses the first 6 characters together, at your browser's true speed.</p>
+        <div class="bf">
+          <div id="bf-slots" class="slots"><span class="muted small">Press Start demo to begin.</span></div>
+          <div class="track"><div id="bf-bar" class="fill"></div></div>
+          <dl class="calc">
+            <div><dt>Character set</dt><dd id="bf-set">–</dd></div>
+            <div><dt>Guesses so far</dt><dd id="bf-demo">–</dd></div>
+            <div><dt>Speed</dt><dd id="bf-rate">–</dd></div>
+            <div><dt>Time left (worst case)</dt><dd id="bf-eta">–</dd></div>
+          </dl>
+          <p id="bf-result" class="msg" role="status"></p>
+        </div>
+        <div class="row"><button id="bf-start" class="btn primary">Start demo</button><button id="bf-real" class="btn">Start real attack (6 characters)</button><button id="bf-stop" class="btn ghost">Stop</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXIT -->
+<section id="view-exit" class="view">
+  <div class="auth-brand center"><h1>Session closed</h1><p>You can close this tab. Reload to open the suite again.</p></div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

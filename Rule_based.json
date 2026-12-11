@@ -1,0 +1,22 @@
+{
+  "minLength": 8,
+  "recommendedLength": 12,
+  "maxRepeat": 3,
+  "sequenceMinLength": 4,
+  "guessesPerSecond": 10000000000,
+  "penaltyPerFailedRule": 4,
+  "sequences": [
+    "abcdefghijklmnopqrstuvwxyz",
+    "0123456789",
+    "qwertyuiop",
+    "asdfghjkl",
+    "zxcvbnm",
+    "1qaz2wsx3edc"
+  ],
+  "riskLevels": [
+    { "max": 25, "label": "Critical" },
+    { "max": 50, "label": "High" },
+    { "max": 75, "label": "Medium" },
+    { "max": 101, "label": "Low" }
+  ]
+}
